@@ -10,7 +10,7 @@ The system is a 50 Hz reduced-order representation of the GB grid with 87 buses 
 |------|-------------|
 | `GBdyn.dat` | Dynamic data: buses, machines, exciters/PSS, governors, loads, shunts |
 | `GBvoltrat.dat` | Power-flow solution (bus voltages and transformer ratios), solved by Helios from `GBpf.dat` |
-| `GBpf.dat` | Helios power-flow input for the AC network, with the HVDC terminals as constant P/Q loads |
+| `GBpf.dat` | Helios power-flow input: the AC network with the LCC terminals as constant P/Q loads, and the two VSC links solved as AC/DC converters with their DC side (Helios 1.6.0 or later) |
 | `GBhvdc.txt` | HVDC interconnection data (two-port converter models) |
 | `settings.dat` | Solver settings |
 | `disturb.dst` | Disturbance scenario: 180 s run with commented templates for line/machine trips, bus faults, and HVDC parameter changes |
@@ -41,7 +41,7 @@ Or run the RAMSES executable directly with `cmd.txt`. Run from the repository ro
 
 ## Status
 
-**Runs flat for the full 240 s of `nothing.dst`** with RAMSES 3.84: every machine holds its operating point (largest speed excursion 8e-8 pu) and so does every AC bus away from the HVDC links. The buses of the EWIC and Nemo VSC converters do not: within the first second they move by up to 0.0039 pu (at 27IC2) and settle at a slightly different point, which they hold to the end. Tracked in [#2](https://github.com/SPS-L/stepss-test-systems/issues/2). At initialisation RAMSES creates a single `M_` mismatch load, 0.011 Mvar at bus 17, which is power-flow rounding.
+**Runs flat for the full 240 s of `nothing.dst`** with RAMSES 3.88: every machine holds its operating point (largest speed excursion 9e-8 pu), and so does every bus of the two VSC links, AC and DC, to within 2e-6 pu of its power-flow voltage. At initialisation RAMSES creates a single `M_` mismatch load, 0.011 Mvar at bus 17, which is power-flow rounding.
 
 That was not true before November 2026. Every version of this case up to then stopped with `Divergence` at t = 0.35 s and created 16 `M_` loads at initialisation. An earlier version of this section claimed the case ran; that came from a check that `stepss.sim().execSim()` returned without an exception, which it also does after a divergence, so a run that ended at 0.34 s was read as a pass. `CurrentStatus.ipynb` now checks how far the trajectory got.
 
@@ -55,7 +55,7 @@ Three faults were fixed.
 
 ### Power flow
 
-`GBpf.dat` is the Helios input for the AC network, and solving it gives the `LFRESV` records and transformer ratios in `GBvoltrat.dat`. Helios has no HVDC model, so each converter is a constant P/Q load at its AC bus. Built from the previous `GBvoltrat.dat` with the three links at 0 MW, it reproduces that file's voltages to within 0.00001 pu, which is how the input was checked.
+`GBpf.dat` is the Helios input, and solving it gives the `LFRESV` records and transformer ratios in `GBvoltrat.dat`. Each LCC converter is a constant P/Q load at its AC bus. The EWIC and Nemo VSC links are solved as AC/DC converters, which needs Helios 1.6.0 or later. Built from the previous `GBvoltrat.dat` with the three links at 0 MW, the AC part reproduces that file's voltages to within 0.00001 pu, which is how the input was checked.
 
 Three choices in it change the operating point, and each is stated in the file header:
 
@@ -63,13 +63,13 @@ Three choices in it change the operating point, and each is stated in the file h
 - Every wind farm now takes the same share of its bus's reactive power as of its active power (`FQ = FP`). The five that did not are `WF3G1.05`, `WF3G6.05`, `CONVG19.06`, `CONVG27.06` and `CONVG29.06`.
 - Each bus with wind farms is limited to 0.44 pu of each farm's rating. Only G27 reaches it: its farm absorbs 660 Mvar, and the bus rises to 1.023 pu.
 
-The DC side is not in the power flow. On each link the interconnector-side DC bus keeps its voltage, the GB-side DC voltage is set so the line carries the scheduled power, and the receiving converter passes on what arrives after the line losses (496.171 MW of 500, 990.009 MW of 1000).
+Each VSC converter is an `ACDC` record matching its `HVDC_VSC` record in `GBhvdc.txt`: no transformer or filter, the phase reactor (R = 0.01 pu, L = 0.2 pu on 1110 MVA) as `RC`/`XC` on the 100 MVA base, and a lossless conversion (`EFF = 1`), which is what `HVDC_VSC` models. The GB-side converters draw 500 and 1000 MW at buses 12 and 27 with no reactive power. The interconnector-side converters hold the DC voltage of DC12IC and DC27IC, and each interconnector bus (12IC, 27IC2) is its own AC island, the `THEVEQ` of `GBdyn.dat`, solved as a slack at its voltage. The phase reactors and the DC lines together take 8.39 MW of EWIC's 500 and 28.23 MW of Nemo's 1000, so 491.615 and 971.769 MW reach the interconnector buses. These powers, the GB-side DC voltages and the `THEVEQ` powers are copied into `GBhvdc.txt` and `GBdyn.dat`.
 
 ### Nemo converter rating
 
 `HVDC_VSC` limits the d-axis current to `Pnom/Snom`. With Nemo's original `Pnom` of 1000 MW on 1110 MVA that is 0.901 pu, while exporting 1000 MW at the 0.977 pu of bus 27 needs 0.922 pu, so the link started on its limit and settled at 977 MW. Both Nemo converters now have `Pnom = Snom = 1110`, and the link holds its 1000 MW.
 
-One small transient remains on the far side of each VSC link. The initial balance does not include the converters' phase-reactor losses, so the interconnector-side converters settle a little below the power that reaches their DC bus, and the Thevenin buses 12IC and 27IC2 move by up to 0.004 pu as they absorb the difference. The GB buses do not move.
+Until December 2026 the DC side was not in the power flow: it was set by hand from the DC line losses alone, and the interconnector converters were given everything that arrived at their DC bus (496.171 and 990.009 MW). `HVDC_VSC` puts the phase-reactor losses between the AC power and the DC power, so those converters started 4.55 and 18.17 MW above what could reach them, settled within the first second, and moved 12IC and 27IC2 by up to 0.0004 and 0.0039 pu ([#2](https://github.com/SPS-L/stepss-test-systems/issues/2)). Solving the links in the power flow removed the step.
 
 ### Earlier migrations
 

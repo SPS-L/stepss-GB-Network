@@ -27,13 +27,19 @@
 #  The GB-side converter controls active power (alpha1=1, beta1=0) and the
 #  interconnector-side converter controls DC voltage (alpha1=0, beta1=-1).
 #  Both control reactive power (alpha2=-1, beta2=0).
+#
+#  The powers and the GB-side DC voltages below come from the AC/DC power flow
+#  of GBpf.dat, which models these converters with the same phase reactor and
+#  a lossless conversion. On each link the GB-side converter draws its
+#  scheduled power at the AC bus, the phase reactors and the DC line take their
+#  losses, and the interconnector side delivers the rest to its THEVEQ bus.
 
 # VSC
 # East-West Interconnector
   BUSDC DC12   320.  ;
   BUSDC DC12IC   320.  ;
 
-  LFRESV DC12   0.9820314  0.  ;
+  LFRESV DC12   0.9819965  0.  ;
   LFRESV DC12IC   0.974511  0.  ;   #0.9944766
 
   LINE HVDC12IC DC12  DC12IC 3.025 0.00 0.00 1000.0 1  ;
@@ -41,14 +47,14 @@
   # TWOP HVDC_VSC <name> <bus1> <bus2> <S/A> FP FQ P Q (origin) FP FQ P Q (extremity)
 #   R L Hdc Snom Pnom Kp Ki Kpd Kid Kpq Kiq Kpw Kiw alpha1 beta1 alpha2 beta2 Vs1 Vs2
   TWOP  HVDC_VSC  12VSC  12  DC12  A
-      0.  0.  -500.0  0.   0.  0.  500.  0.
+      0.  0.  -500.0  0.   0.  0.  497.665460  0.
       0.01  0.2  0.03024  1110  1000  0.2574  57.2958  4.5  10  0.1  30  200  10000  1  0  -1  0  0.9  0.5
       ;
 
   # TWOP HVDC_VSC <name> <bus1> <bus2> <S/A> FP FQ P Q (origin) FP FQ P Q (extremity)
 #   R L Hdc Snom Pnom Kp Ki Kpd Kid Kpq Kiq Kpw Kiw alpha1 beta1 alpha2 beta2 Vs1 Vs2
   TWOP  HVDC_VSC  12ICVSC  12IC  DC12IC  A
-      0.  0.  496.1710  0.   0.  0.  -496.1710  0.
+      0.  0.  491.614595  0.   0.  0.  -493.871869  0.
       0.01  0.2  0.03024  1110  1000  0.2574  57.2958  4.5  10  0.1  30  200  10000  0  -1  -1  0  0.9  0.5
       ;
 
@@ -56,7 +62,7 @@
   BUSDC DC27   400.  ;
   BUSDC DC27IC   400.  ;
 
-  LFRESV DC27   0.9727084  0.  ;
+  LFRESV DC27   0.9726176  0.  ;
   LFRESV DC27IC   0.96299  0.  ;   #0.9944766
 
   LINE HVDC27IC DC27  DC27IC 3.025 0.00 0.00 1000.0 1  ;
@@ -66,14 +72,14 @@
   # TWOP HVDC_VSC <name> <bus1> <bus2> <S/A> FP FQ P Q (origin) FP FQ P Q (extremity)
 #   R L Hdc Snom Pnom Kp Ki Kpd Kid Kpq Kiq Kpw Kiw alpha1 beta1 alpha2 beta2 Vs1 Vs2
   TWOP  HVDC_VSC  27VSC  27  DC27  A
-      0.  0.  -1000.0  0.   0.  0.  1000.  0.
+      0.  0.  -1000.0  0.   0.  0.  990.565844  0.
       0.01  0.2  0.03024  1110  1110  0.2574  57.2958  4.5  10  0.1  30  200  10000  1  0  -1  0  0.9  0.5
       ;
 
   # TWOP HVDC_VSC <name> <bus1> <bus2> <S/A> FP FQ P Q (origin) FP FQ P Q (extremity)
 #   R L Hdc Snom Pnom Kp Ki Kpd Kid Kpq Kiq Kpw Kiw alpha1 beta1 alpha2 beta2 Vs1 Vs2
   TWOP  HVDC_VSC  27ICVSC  27IC2  DC27IC  A
-      0.  0.  990.0090  0.   0.  0.  -990.0090  0.
+      0.  0.  971.769165  0.   0.  0.  -980.760612  0.
       0.01  0.2  0.03024  1110  1110  0.2574  57.2958  4.5  10  0.1  30  200  10000  0  -1  -1  0  0.9  0.5
       ;
 
