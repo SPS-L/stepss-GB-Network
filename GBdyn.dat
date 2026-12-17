@@ -303,8 +303,8 @@ TRANSFO 4-7b 4 7 2.289 14.715 1.411 0. 100.0000 0. 1090. 1 ;
 
 # SYNC_MACH       FP FQ  P     Q      SNOM  Pnom H  D  IBRATIO
 #                  XT/RL  Xl   Xd   X'd    X"d   Xq    X'q  X"q  m     n    Ra    T'do T"do T'qo T"qo
-#             EXC GENERIC1   IFLIM    d   f   S   K1    K2   L1    L2   G   TA  TB  TE   L3  L4
-#                            SPEEDIN  KPSS  Tw      T1    T2     T3    T4   DVMIN  DVMAX
+#             EXC ST1C RC XC TR KA TA TB TC TB1 TC1 VRMAX VRMIN VAMAX VAMIN VIMAX VIMIN KF TF KC KLR ILR
+#                  PSS_LOC OEL_LOC UEL_LOC SCL_LOC
 #             TOR CONSTANT ;
 #          or TOR HGOV_PID db1 Td Tt Fpe Rp Kp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At qnl Dt beta g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5 ;
          
