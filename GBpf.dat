@@ -11,7 +11,9 @@
 # The three LCC links have no power-flow model, so each LCC converter appears
 # as a constant P/Q load at its AC bus: Moyle 10 MW + 10 Mvar at bus 5, HVDC2 at
 # bus 26 and HVDC3 (1598 MW) at bus 27. Their interconnector-side buses (5IC,
-# 26IC, 27IC) are not in this file; their LFRESV records are set by hand.
+# 26IC, 27IC) are not in this file; their LFRESV voltages are set by hand, and
+# the power each link delivers there (the rectifier power less the DC line
+# loss) comes from the HVDC_LCC equations, as described in GBhvdc.txt.
 #
 # The two VSC links, EWIC (12 - DC12 - DC12IC - 12IC) and Nemo
 # (27 - DC27 - DC27IC - 27IC2), are solved with their DC side at the end of this

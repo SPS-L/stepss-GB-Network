@@ -41,7 +41,7 @@ Or run the RAMSES executable directly with `cmd.txt`. Run from the repository ro
 
 ## Status
 
-**Runs flat for the full 240 s of `nothing.dst`** with RAMSES 3.88: every machine holds its operating point (largest speed excursion 9e-8 pu), and so does every bus of the two VSC links, AC and DC, to within 2e-6 pu of its power-flow voltage. At initialisation RAMSES creates a single `M_` mismatch load, 0.011 Mvar at bus 17, which is power-flow rounding.
+**Runs flat for the full 240 s of `nothing.dst`** with RAMSES 4.00: every machine holds its operating point (largest speed excursion 2e-13 pu), and no bus, AC or DC, moves from its power-flow voltage at all in the trajectory. At initialisation RAMSES creates a single `M_` mismatch load, 0.011 Mvar at bus 17, which is power-flow rounding.
 
 That was not true before November 2026. Every version of this case up to then stopped with `Divergence` at t = 0.35 s and created 16 `M_` loads at initialisation. An earlier version of this section claimed the case ran; that came from a check that `stepss.sim().execSim()` returned without an exception, which it also does after a divergence, so a run that ended at 0.34 s was read as a pass. `CurrentStatus.ipynb` now checks how far the trajectory got.
 
@@ -70,6 +70,12 @@ Each VSC converter is an `ACDC` record matching its `HVDC_VSC` record in `GBhvdc
 `HVDC_VSC` limits the d-axis current to `Pnom/Snom`. With Nemo's original `Pnom` of 1000 MW on 1110 MVA that is 0.901 pu, while exporting 1000 MW at the 0.977 pu of bus 27 needs 0.922 pu, so the link started on its limit and settled at 977 MW. Both Nemo converters now have `Pnom = Snom = 1110`, and the link holds its 1000 MW.
 
 Until December 2026 the DC side was not in the power flow: it was set by hand from the DC line losses alone, and the interconnector converters were given everything that arrived at their DC bus (496.171 and 990.009 MW). `HVDC_VSC` puts the phase-reactor losses between the AC power and the DC power, so those converters started 4.55 and 18.17 MW above what could reach them, settled within the first second, and moved 12IC and 27IC2 by up to 0.0004 and 0.0039 pu ([#2](https://github.com/SPS-L/stepss-test-systems/issues/2)). Solving the links in the power flow removed the step.
+
+### LCC links at the interconnector end
+
+Helios has no LCC converter model, so the three LCC links are not solved in the power flow: each is a constant load at its GB bus, and the voltage of its interconnector-side bus (5IC, 26IC, 27IC) is set by hand. The power each link delivers there is not: it is what `HVDC_LCC` itself delivers at its operating point, the rectifier power less the DC line loss `RL*Idset^2`, so 9.9952, 1007.11216 and 1570.99943 MW for Moyle, HVDC2 and HVDC3. That value goes into the extremity of each `TWOP HVDC_LCC` record in `GBhvdc.txt` and into the `THEVEQ` of the same bus in `GBdyn.dat`.
+
+Until December 2026 those records carried the rectifier power at both ends, as if the links were lossless. `HVDC_LCC` covers any difference between the power it delivers and the power-flow injection with a shunt conductance it computes at initialisation, and that conductance takes the difference times the bus voltage rather than times its square. It therefore left out a share 1 - V of the 0.0048, 15.19 and 27 MW losses, about 0.1 MW at 27IC, and the inverter buses moved 5IC, 26IC and 27IC by up to 8.0e-6, 6.1e-6 and 5.0e-5 pu on a flat run ([#5](https://github.com/SPS-L/stepss-test-systems/issues/5)). With the delivered power in the records the conductance is zero and they do not move.
 
 ### Earlier migrations
 
