@@ -112,14 +112,12 @@
 #
 #  The power at the interconnector end (P of the extremity, and the THEVEQ of
 #  the same bus in GBdyn.dat) is what HVDC_LCC delivers at its operating point:
-#  the rectifier power less the DC line loss, P1 - RL*Idset^2 with p = 1. That
-#  is 9.9952, 1007.11216 and 1570.99943 MW for HVDC1, HVDC2 and HVDC3, the
-#  rectifier powers less 0.0048, 15.1875 and 27 MW. Any other value leaves the
-#  model to cover the difference with its initial shunt conductance G2, which
-#  scales with V rather than V^2, so the inverter bus drifts unless its voltage
-#  is exactly 1 pu. The reactive power at each end is left to the shunt
-#  susceptances B1 and B2 the model computes, which play the part of the
-#  converter filters.
+#  the rectifier power less the DC line loss, P1 - p*RL*Idset^2. Any other
+#  value leaves the model to cover the difference with its initial shunt
+#  conductance G2, which scales with V rather than V^2, so the inverter bus
+#  drifts unless its voltage is exactly 1 pu. The reactive power at each end
+#  is left to the shunt susceptances B1 and B2 the model computes, which play
+#  the part of the converter filters.
 
 # LCC
 # Moyle
